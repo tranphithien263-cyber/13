@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCALE PATCHER V15</title>
+    <style>
+        @keyframes glow { 0% { box-shadow: 0 0 10px #00e5ff; } 50% { box-shadow: 0 0 30px #00e5ff; } 100% { box-shadow: 0 0 10px #00e5ff; } }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #001a1a, #000 70%); color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .box { width: 100%; max-width: 450px; background: rgba(5,15,15,0.95); border: 2px solid #00e5ff; border-radius: 15px; padding: 20px; animation: glow 2s infinite alternate; position: relative; }
+        .box::before { content: ''; position: absolute; inset: 4px; border-radius: 12px; border: 1px solid rgba(0,229,255,0.3); pointer-events: none; }
+        .logo-gif { width: 100%; max-height: 120px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; border: 1px solid #00e5ff; box-shadow: 0 0 15px #00e5ff80; }
+        h2 { text-align: center; color: #00e5ff; text-shadow: 0 0 10px #00e5ff; margin-top: 0; letter-spacing: 2px; font-size: 20px; text-transform: uppercase; }
+        .section { margin-bottom: 20px; background: rgba(0,229,255,0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(0,229,255,0.2); }
+        .label { font-size: 13px; color: #00e5ff; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .label span:last-child { color: #00ffea; }
+        input[type=file] { display: none; }
+        .file-btn { display: block; background: #0a1a1a; border: 1px dashed #00e5ff; padding: 15px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 13px; color: #00e5ff; font-weight: bold; margin-bottom: 10px; transition: 0.2s; }
+        select { width: 100%; padding: 10px; background: #000; border: 1px solid #00e5ff; color: #fff; border-radius: 5px; font-size: 14px; margin-bottom: 10px; }
+        .row-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label { font-size: 11px; text-align: center; color: #888; margin-bottom: 4px; }
+        input[type=number] { width: 100%; padding: 10px; background: #000; border: 1px solid #00e5ff; color: #fff; border-radius: 5px; font-family: monospace; text-align: center; font-size: 14px; }
+        .btn-group { display: flex; gap: 10px; }
+        button { flex: 1; padding: 15px; background: #00e5ff; color: #000; font-size: 14px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: 0.2s; }
+        button:hover { background: #fff; color: #00e5ff; box-shadow: 0 0 20px #fff; }
+        button:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; }
+        #log { margin-top: 15px; height: 150px; background: #000; border: 1px solid #0a3a3a; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 11px; color: #00ffea; overflow-y: auto; text-align: left; line-height: 1.5; }
+        .ai-loading { display: none; text-align: center; color: #00e5ff; font-weight: bold; margin-top: 10px; font-size: 12px; animation: glow 1s infinite; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <img src="https://i.postimg.cc/25RZbbCQ/4b7cb477f687f70aade1fd56907dd64d.gif" class="logo-gif" alt="GIF">
+        <h2>SCALE PATCHER V15</h2>
+        <div class="section">
+            <div class="label"><span>1. TẢI FILE .BIN</span><span id="fileStatus">Chưa chọn</span></div>
+            <input type="file" id="fileInput" accept=".bin,.dat,.bytes">
+            <label for="fileInput" class="file-btn" id="fileLabel">📁 CHỌN FILE</label>
+        </div>
+        <div class="section">
+            <div class="label"><span>2. CHỌN BỘ PHẬN VÀ SCALE</span></div>
+            <select id="partSelect">
+                <option value="head">Đầu (Head)</option>
+                <option value="rhand">Tay Phải (Right Hand)</option>
+                <option value="lhand">Tay Trái (Left Hand)</option>
+                <option value="rleg">Chân Phải (Right Leg)</option>
+                <option value="lleg">Chân Trái (Left Leg)</option>
+            </select>
+            <div class="row-inputs">
+                <div class="input-group"><label>X (Ngang)</label><input type="number" id="scaleX" value="1.0" step="0.5"></div>
+                <div class="input-group"><label>Y (Dọc)</label><input type="number" id="scaleY" value="10.0" step="0.5"></div>
+                <div class="input-group"><label>Z (Dày)</label><input type="number" id="scaleZ" value="1.0" step="0.5"></div>
+            </div>
+            <div style="font-size:11px;color:#888;margin-top:5px;text-align:center;">Tay: chỉ kéo ngón tay thẳng lên trời. X=1, Z=1, Y=10.</div>
+        </div>
+        <div class="btn-group">
+            <button id="btnPatch" disabled>BẮT ĐẦU PATCH</button>
+            <button id="btnDownload" style="display:none; background:#00ffea; color:#000;">TẢI FILE</button>
+        </div>
+        <div class="ai-loading" id="aiLoading">🤖 AI ĐANG QUÉT...</div>
+        <div id="log">// Hệ thống sẵn sàng...</div>
+    </div>
+    <script>
+        let originalBytes = null, patchedBytes = null, fileName = "";
+        const fileInput = document.getElementById('fileInput'), fileLabel = document.getElementById('fileLabel'), fileStatus = document.getElementById('fileStatus');
+        const btnPatch = document.getElementById('btnPatch'), btnDownload = document.getElementById('btnDownload');
+        const logBox = document.getElementById('log'), aiLoading = document.getElementById('aiLoading');
+        const scaleX = document.getElementById('scaleX'), scaleY = document.getElementById('scaleY'), scaleZ = document.getElementById('scaleZ');
+
+        function log(msg) { logBox.innerHTML += "<br>> " + msg; logBox.scrollTop = logBox.scrollHeight; }
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            fileName = file.name; fileStatus.textContent = file.name; fileLabel.textContent = "ĐÃ CHỌN: " + file.name;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                originalBytes = new Uint8Array(ev.target.result);
+                patchedBytes = null; btnPatch.disabled = false; btnDownload.style.display = 'none';
+                log("✅ Đã load: " + file.name + " (" + originalBytes.length + " bytes)");
+            }; reader.readAsArrayBuffer(file);
+        });
+
+        function floatToBytes(f) { let buffer = new ArrayBuffer(4); let view = new DataView(buffer); view.setFloat32(0, f, true); return new Uint8Array(buffer); }
+        function getFloat(data, offset) { let view = new DataView(data.buffer, offset, 4); return view.getFloat32(0, true); }
+        function writeFloat(data, offset, val) { let b = floatToBytes(val); for (let j = 0; j < 4; j++) data[offset + j] = b[j]; }
+        function findPattern(data, pattern) {
+            let positions = [];
+            outer: for(let i = 0; i <= data.length - pattern.length; i++) {
+                for(let j = 0; j < pattern.length; j++) { if(data[i+j] !== pattern[j]) continue outer; }
+                positions.push(i);
+            } return positions;
+        }
+        function strToBytes(str) { let bytes = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i); return bytes; }
+        function strToUtf16Bytes(str) {
+            let bytes = new Uint8Array(str.length * 2);
+            for (let i = 0; i < str.length; i++) { let code = str.charCodeAt(i); bytes[i*2] = code & 0xFF; bytes[i*2 + 1] = (code >> 8) & 0xFF; }
+            return bytes;
+        }
+
+        // Alias CHỈ ngón tay — không đụng cổ tay/cánh tay
+        const FINGER_ALIASES = {
+            rhand: [
+                "RightHandThumb1","RightHandThumb2","RightHandThumb3",
+                "RightHandIndex1","RightHandIndex2","RightHandIndex3",
+                "RightHandMiddle1","RightHandMiddle2","RightHandMiddle3",
+                "RightHandRing1","RightHandRing2","RightHandRing3",
+                "RightHandPinky1","RightHandPinky2","RightHandPinky3",
+                "thumb_r","index_r","middle_r","ring_r","pinky_r",
+                "Thumb_R","Index_R","Middle_R","Ring_R","Pinky_R",
+                "finger_thumb_r","finger_index_r","finger_middle_r","finger_ring_r","finger_pinky_r",
+                "mixamorig:RightHandThumb1","mixamorig:RightHandIndex1","mixamorig:RightHandMiddle1",
+                "J_Bip_R_Thumb1","J_Bip_R_Index1","J_Bip_R_Middle1","J_Bip_R_Ring1","J_Bip_R_Pinky1"
+            ],
+            lhand: [
+                "LeftHandThumb1","LeftHandThumb2","LeftHandThumb3",
+                "LeftHandIndex1","LeftHandIndex2","LeftHandIndex3",
+                "LeftHandMiddle1","LeftHandMiddle2","LeftHandMiddle3",
+                "LeftHandRing1","LeftHandRing2","LeftHandRing3",
+                "LeftHandPinky1","LeftHandPinky2","LeftHandPinky3",
+                "thumb_l","index_l","middle_l","ring_l","pinky_l",
+                "Thumb_L","Index_L","Middle_L","Ring_L","Pinky_L",
+                "finger_thumb_l","finger_index_l","finger_middle_l","finger_ring_l","finger_pinky_l",
+                "mixamorig:LeftHandThumb1","mixamorig:LeftHandIndex1","mixamorig:LeftHandMiddle1",
+                "J_Bip_L_Thumb1","J_Bip_L_Index1","J_Bip_L_Middle1","J_Bip_L_Ring1","J_Bip_L_Pinky1"
+            ]
+        };
+
+        const HEAD_ALIASES = ["Head","head","HEAD","Bip01 Head","mixamorig:Head","J_Bip_C_Head","head_jnt","Bone_Head","Head_JNT","c_head"];
+        const LEG_ALIASES = {
+            rleg: ["RightLeg","RightUpLeg","Bip01 R Leg","mixamorig:RightUpLeg","J_Bip_R_UpLeg","leg_r","Leg_R"],
+            lleg: ["LeftLeg","LeftUpLeg","Bip01 L Leg","mixamorig:LeftUpLeg","J_Bip_L_UpLeg","leg_l","Leg_L"]
+        };
+
+        // Patch scale dọc (Y) cho khớp ngón — chỉ ghi Y, giữ X/Z nếu đã có
+        function patchFingerBone(data, pos, sX, sY, sZ, radius) {
+            let patched = 0;
+            let start = Math.max(0, pos - radius);
+            let end = Math.min(data.length - 12, pos + radius);
+
+            // Ưu tiên cụm Vector3 (1,1,1) — đây thường là scale node khớp
+            for (let i = start; i <= end; i += 4) {
+                let v0 = getFloat(data, i), v1 = getFloat(data, i+4), v2 = getFloat(data, i+8);
+                if (Math.abs(v0-1)<0.3 && Math.abs(v1-1)<0.3 && Math.abs(v2-1)<0.3) {
+                    writeFloat(data, i, sX);
+                    writeFloat(data, i+4, sY);
+                    writeFloat(data, i+8, sZ);
+                    patched++;
+                    i += 8;
+                }
+            }
+            return patched;
+        }
+
+        btnPatch.addEventListener('click', () => {
+            if (!originalBytes) return;
+            btnPatch.disabled = true; aiLoading.style.display = 'block';
+            let newX = parseFloat(scaleX.value), newY = parseFloat(scaleY.value), newZ = parseFloat(scaleZ.value);
+            let part = document.getElementById('partSelect').value;
+
+            setTimeout(() => {
+                let newBytes = new Uint8Array(originalBytes);
+                let totalPatched = 0;
+                let foundPositions = 0;
+
+                if (part === "rhand" || part === "lhand") {
+                    // CHỈ patch khớp NGÓN TAY — không đụng cổ tay/cánh tay
+                    let aliases = FINGER_ALIASES[part];
+                    log(`🤖 Quét ${aliases.length} khớp NGÓN TAY [${part}] — kéo thẳng lên trời.`);
+
+                    aliases.forEach(alias => {
+                        [strToBytes(alias), strToUtf16Bytes(alias)].forEach(pat => {
+                            let positions = findPattern(newBytes, pat);
+                            positions.forEach(pos => {
+                                foundPositions++;
+                                totalPatched += patchFingerBone(newBytes, pos, newX, newY, newZ, 128);
+                            });
+                        });
+                    });
+                    if (foundPositions > 0) log(`✅ Tìm ${foundPositions} khớp ngón — patch ${totalPatched} điểm.`);
+                } else {
+                    // Head/Leg: giữ logic cũ
+                    let aliases = part === "head" ? HEAD_ALIASES : LEG_ALIASES[part];
+                    let radius = part === "head" ? 600 : 400;
+                    log(`🤖 Quét [${part}] — ${aliases.length} alias.`);
+
+                    aliases.forEach(alias => {
+                        [strToBytes(alias), strToUtf16Bytes(alias)].forEach(pat => {
+                            let positions = findPattern(newBytes, pat);
+                            positions.forEach(pos => {
+                                foundPositions++;
+                                let start = Math.max(0, pos - radius);
+                                let end = Math.min(newBytes.length - 12, pos + radius);
+                                for (let i = start; i <= end; i += 4) {
+                                    let v0 = getFloat(newBytes, i), v1 = getFloat(newBytes, i+4), v2 = getFloat(newBytes, i+8);
+                                    if (Math.abs(v0-1)<0.6 && Math.abs(v1-1)<0.6 && Math.abs(v2-1)<0.6) {
+                                        writeFloat(newBytes, i, newX);
+                                        writeFloat(newBytes, i+4, newY);
+                                        writeFloat(newBytes, i+8, newZ);
+                                        totalPatched++;
+                                        i += 8;
+                                    }
+                                }
+                            });
+                        });
+                    });
+                }
+
+                patchedBytes = newBytes; aiLoading.style.display = 'none'; btnPatch.disabled = false;
+                if (totalPatched > 0) {
+                    log(`✅ PATCH THÀNH CÔNG ${totalPatched} ĐIỂM [${part}]!`);
+                    btnDownload.style.display = 'block';
+                } else {
+                    log("🟡 Không tìm thấy scale khớp. Thử bộ phận khác hoặc file khác.");
+                }
+            }, 800);
+        });
+
+        btnDownload.addEventListener('click', () => {
+            if (!patchedBytes) return;
+            const blob = new Blob([patchedBytes], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
+            URL.revokeObjectURL(url); log("📥 Đã tải file!");
+        });
+    </script>
+</body>
+</html>
